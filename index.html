@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora UNP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-mode">
+    <div id="welcome-screen" class="screen active">
+        <div class="welcome-card">
+            <img src="escudo.png" alt="Escudo UNP" class="welcome-logo" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0MCIgZmlsbD0iIzAwMzM2NiIvPjwvc3ZnPg==';">
+            <h1 class="gradient-text">BIENVENIDO A CALCULADORA UNP</h1>
+            <p>Organiza tus cursos y calcula tu promedio automáticamente.</p>
+            <button id="btn-start" class="btn btn-primary btn-large">COMENZAR</button>
+        </div>
+    </div>
+
+    <div id="app-layout" class="screen">
+        <header class="top-bar">
+            <div class="top-left">
+                <img src="escudo.png" alt="UNP" class="mini-logo" onerror="this.style.display='none'">
+                <div class="breadcrumbs" id="breadcrumbs">
+                    <span class="crumb" data-target="home">Inicio</span>
+                </div>
+            </div>
+            <div class="top-right">
+                <button class="icon-btn" id="btn-back" title="Volver">◀ Atrás</button>
+                <button class="icon-btn" id="btn-theme" title="Modo Oscuro/Claro">🌓</button>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <aside class="sidebar" id="sidebar">
+                <nav>
+                    <button class="nav-item active" data-view="home">🏠 Inicio</button>
+                    <button class="nav-item" data-view="stats">📊 Estadísticas</button>
+                    <button class="nav-item" data-view="config">⚙️ Configuración</button>
+                    <button class="nav-item" data-view="about">ℹ️ Acerca de</button>
+                </nav>
+            </aside>
+
+            <main class="content-area">
+                
+                <div id="view-home" class="view active fade-in">
+                    <div class="view-header">
+                        <h2>Mis Ciclos</h2>
+                        <button class="btn btn-primary" onclick="ui.openModal('modal-cycle')">+ Crear ciclo</button>
+                    </div>
+                    <div id="cycles-container" class="grid-container">
+                        </div>
+                </div>
+
+                <div id="view-cycle" class="view fade-in">
+                    <div class="view-header">
+                        <h2 id="current-cycle-title">Cursos</h2>
+                        <button class="btn btn-primary" onclick="ui.openModal('modal-course')">+ Crear curso</button>
+                    </div>
+                    <div class="summary-card" id="cycle-summary"></div>
+                    <div id="courses-container" class="grid-container">
+                        </div>
+                </div>
+
+                <div id="view-course" class="view fade-in">
+                    <div class="view-header">
+                        <h2 id="current-course-title">Detalle del Curso</h2>
+                        <button class="btn btn-primary" onclick="ui.openModal('modal-field')">+ Agregar campo</button>
+                    </div>
+                    <div class="summary-card" id="course-summary"></div>
+                    <div class="progress-container">
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="weight-progress"></div>
+                        </div>
+                        <p id="weight-text" class="text-small">0% configurado. Faltan 100%</p>
+                    </div>
+                    <div id="fields-container" class="fields-list">
+                        </div>
+                </div>
+
+                <div id="view-stats" class="view fade-in">
+                    <h2>Estadísticas Generales</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card"><h3>Promedio General</h3><p id="stat-prom-gen" class="stat-value">-</p></div>
+                        <div class="stat-card"><h3>Mejor Curso</h3><p id="stat-mejor">-</p></div>
+                        <div class="stat-card"><h3>Peor Curso</h3><p id="stat-peor">-</p></div>
+                        <div class="stat-card"><h3>Total Ciclos/Cursos</h3><p id="stat-cantidades">-</p></div>
+                    </div>
+                    <div class="charts-container">
+                        <div class="chart-box">
+                            <h3>Estado de Cursos</h3>
+                            <canvas id="pieChart" width="250" height="250"></canvas>
+                        </div>
+                        <div class="chart-box">
+                            <h3>Promedios por Ciclo</h3>
+                            <canvas id="barChart" width="400" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-config" class="view fade-in">
+                    <h2>Configuración</h2>
+                    <div class="config-card">
+                        <label>Nota mínima aprobatoria:</label>
+                        <input type="number" id="input-pass-grade" min="0" max="20" class="input-modern">
+                        <button class="btn btn-primary mt-2" onclick="app.saveConfig()">Guardar Configuración</button>
+                    </div>
+                    <div class="config-card mt-2">
+                        <h3>Gestión de Datos</h3>
+                        <p class="text-small text-muted">Realiza respaldos o restaura tu información.</p>
+                        <div class="btn-group mt-2">
+                            <button class="btn btn-secondary" onclick="app.exportData()">⬇️ Exportar JSON</button>
+                            <label class="btn btn-secondary cursor-pointer">
+                                ⬆️ Importar JSON
+                                <input type="file" id="import-file" accept=".json" style="display:none" onchange="app.importData(event)">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="config-card danger-zone mt-2">
+                        <h3>Zona de Peligro</h3>
+                        <button class="btn btn-danger" onclick="app.factoryReset()">🗑️ Borrar Todos los Datos</button>
+                    </div>
+                </div>
+
+                <div id="view-about" class="view fade-in text-center">
+                    <img src="escudo.png" alt="UNP" class="about-logo mt-2" onerror="this.style.display='none'">
+                    <h2>Calculadora UNP</h2>
+                    <p>Aplicación moderna para estudiantes universitarios.</p>
+                    <p class="text-small text-muted">Desarrollado con HTML5, CSS3 y Vanilla JS.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-overlay"></div>
+
+    <div class="modal" id="modal-cycle">
+        <h3 id="modal-cycle-title">Crear Ciclo</h3>
+        <input type="hidden" id="cycle-id">
+        <div class="form-group">
+            <label>Nombre del ciclo (ej. 2026-I):</label>
+            <input type="text" id="cycle-name" class="input-modern" placeholder="Ej: 2026-I" required>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="ui.closeModals()">Cancelar</button>
+            <button class="btn btn-primary" onclick="app.saveCycle()">Guardar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-course">
+        <h3 id="modal-course-title">Crear Curso</h3>
+        <input type="hidden" id="course-id">
+        <div class="form-group">
+            <label>Nombre del curso:</label>
+            <input type="text" id="course-name" class="input-modern" required>
+        </div>
+        <div class="form-group">
+            <label>Créditos:</label>
+            <input type="number" id="course-credits" class="input-modern" min="1" max="10" required>
+        </div>
+        <div class="form-group">
+            <label>Tipo:</label>
+            <select id="course-type" class="input-modern">
+                <option value="Obligatorio">Obligatorio</option>
+                <option value="Electivo">Electivo</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="ui.closeModals()">Cancelar</button>
+            <button class="btn btn-primary" onclick="app.saveCourse()">Guardar</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-field">
+        <h3 id="modal-field-title">Agregar Campo</h3>
+        <input type="hidden" id="field-id">
+        <div class="form-group">
+            <label>Nombre (ej. Prácticas Calificadas):</label>
+            <input type="text" id="field-name" class="input-modern" required>
+        </div>
+        <div class="form-group">
+            <label>Porcentaje (%) - Disponible: <span id="field-available-weight">100</span>%</label>
+            <input type="number" id="field-weight" class="input-modern" min="1" max="100" required>
+        </div>
+        <div class="form-group">
+            <label>Número de secciones (ej. 4 para PC1..PC4):</label>
+            <input type="number" id="field-sections" class="input-modern" min="1" max="20" required>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="ui.closeModals()">Cancelar</button>
+            <button class="btn btn-primary" onclick="app.saveField()">Guardar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
